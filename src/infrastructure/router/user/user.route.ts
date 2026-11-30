@@ -31,6 +31,7 @@ function configureUserRoutes(app: Express, socketAdapter: SocketAdapter) {
     app.get(`/${process.env.BASE_URL_API}/user/:usr_uuid`, ensureAuth, userCtrl.getCtrl);
     app.post(`/${process.env.BASE_URL_API}/user`, ensureAuth, userCtrl.saveCtrl);
     app.put(`/${process.env.BASE_URL_API}/user/:usr_uuid`, ensureAuth, userCtrl.updateCtrl);
+    app.put(`/${process.env.BASE_URL_API}/users/:usr_uuid/reset-password`, ensureAuth, userCtrl.resetPasswordCtrl);
     app.delete(`/${process.env.BASE_URL_API}/user/:usr_uuid`, ensureAuth, userCtrl.deleteCtrl);
 }
 

@@ -11,4 +11,5 @@ export interface UserRepository {
     setSocketUser(usr_uuid: string, usr_socket: string, usr_online: boolean): Promise<UserEntity | null>;
     findUserByNick(usr_nick: string): Promise<UserEntity | null>;
     findSocketUser(usr_uuid: string): Promise<string | null>;
+    resetPassword(usr_uuid: string, newPassword: string): Promise<boolean>;
 }

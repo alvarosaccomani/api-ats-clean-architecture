@@ -231,4 +231,25 @@ export class SequelizeRepository implements UserRepository {
             throw new Error('Error al buscar el socket del usuario.');
         }
     }
+
+    async resetPassword(usr_uuid: string, newPassword: string): Promise<boolean> {
+        try {
+            const hashedPassword = await bcrypt.hash(newPassword, 10);
+            const [updatedCount] = await SequelizeUser.update(
+                {
+                    usr_password: hashedPassword,
+                    usr_resetpasswordtoken: null,
+                    usr_resetpasswordexpires: null
+                },
+                { where: { usr_uuid } }
+            );
+            if (updatedCount === 0) {
+                throw new Error('No se encontró el usuario para actualizar la contraseña.');
+            }
+            return true;
+        } catch (error: any) {
+            console.error('Error en resetPassword (repository):', error.message);
+            throw error;
+        }
+    }
 }

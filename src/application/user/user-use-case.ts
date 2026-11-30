@@ -16,6 +16,7 @@ export class UserUseCase {
         this.findUserByNick = this.findUserByNick.bind(this);
         this.findSocketUser = this.findSocketUser.bind(this);
         this.saveUser = this.saveUser.bind(this);
+        this.resetPassword = this.resetPassword.bind(this);
     }
 
     public async getUsers() {
@@ -245,6 +246,15 @@ export class UserUseCase {
             };
         } catch (error: any) {
             console.error('Error en saveUser (use case):', error.message);
+            throw error;
+        }
+    }
+
+    public async resetPassword(usr_uuid: string, newPassword: string) {
+        try {
+            return await this.userRepository.resetPassword(usr_uuid, newPassword);
+        } catch (error: any) {
+            console.error('Error en resetPassword (use case):', error.message);
             throw error;
         }
     }

@@ -22,6 +22,7 @@ export class UserController {
         this.getRemoteSatelliteUsersCtrl = this.getRemoteSatelliteUsersCtrl.bind(this);
         this.getUsersSatellitesMatrixCtrl = this.getUsersSatellitesMatrixCtrl.bind(this);
         this.verifyUserSatellitesPresenceCtrl = this.verifyUserSatellitesPresenceCtrl.bind(this);
+        this.resetPasswordCtrl = this.resetPasswordCtrl.bind(this);
     }
 
     public async getAllCtrl(req: Request, res: Response) {
@@ -616,6 +617,63 @@ export class UserController {
             return res.status(500).json({
                 success: false,
                 message: 'Error al verificar presencia remota del usuario.',
+                error: error.message
+            });
+        }
+    }
+
+    public async resetPasswordCtrl(req: Request, res: Response) {
+        try {
+            const { usr_uuid } = req.params;
+            const { newPassword } = req.body;
+
+            const currentUser = (req as any).user;
+            if (!currentUser || !currentUser.usr_sysadmin) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Acceso denegado. Se requieren permisos de administrador del sistema.'
+                });
+            }
+
+            if (!usr_uuid) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Debe proporcionar el ID de usuario.'
+                });
+            }
+
+            if (!newPassword || typeof newPassword !== 'string' || newPassword.trim().length < 6) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'La nueva contraseña debe tener al menos 6 caracteres.'
+                });
+            }
+
+            const targetUser = await this.userUseCase.getDetailUser(usr_uuid);
+            if (!targetUser) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'El usuario especificado no existe.'
+                });
+            }
+
+            await this.userUseCase.resetPassword(usr_uuid, newPassword.trim());
+
+            await SystemEventLogger.log(req, 'USER_PASSWORD_RESET_BY_ADMIN', 'User', usr_uuid, {
+                target_nick: targetUser.usr_nick,
+                target_email: targetUser.usr_email,
+                reset_by: currentUser.usr_nick || currentUser.usr_uuid
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: `Contraseña de @${targetUser.usr_nick} blanqueada con éxito.`
+            });
+        } catch (error: any) {
+            console.error('Error en resetPasswordCtrl:', error.message);
+            return res.status(500).json({
+                success: false,
+                message: 'No se pudo blanquear la contraseña.',
                 error: error.message
             });
         }
